@@ -12,11 +12,11 @@ on:
       LASTFM_KEY:
         description: 'API key for last.fm'
         required: false
-        default: 'n/a'
+        default: ''
       SPOTIFY_TOKEN:
         description: 'API key for Spotify'
         required: false
-        default: 'n/a'
+        default: ''
 permissions:
   contents: write
 jobs:

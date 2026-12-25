@@ -6,12 +6,12 @@ on:
         description: 'API key for last.fm'
         required: false
         type: string
-        default: 'n/a'
+        default: ''
       spotifyToken:
         description: 'API token for Spotify'
         required: false
         type: string
-        default: 'n/a'
+        default: ''
     outputs:
       pluginName:
         description: Project name detected by parsing build spec file
@@ -31,6 +31,20 @@ jobs:
       commitHash: ${{ steps.setup.outputs.commitHash }}
       pluginName: ${{ steps.setup.outputs.pluginName }}
     steps:
+      - name: Validate release credentials
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          LASTFM_KEY: ${{ inputs.lastfmKey || secrets.LASTFM_KEY }}
+          SPOTIFY_TOKEN: ${{ inputs.spotifyToken || secrets.SPOTIFY_TOKEN }}
+        run: |
+          if [[ -z "$LASTFM_KEY" || "$LASTFM_KEY" == 'n/a' ]]; then
+            echo "::error::Missing Last.fm API key"
+            exit 1
+          fi
+          if [[ -z "$SPOTIFY_TOKEN" || "$SPOTIFY_TOKEN" == 'n/a' ]]; then
+            echo "::error::Missing Spotify client secret"
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -152,8 +166,8 @@ jobs:
           config: ${{ needs.check-event.outputs.config }}
           codesign: ${{ fromJSON(needs.check-event.outputs.codesign) }}
           codesignIdent: ${{ steps.codesign.outputs.codesignIdent }}
-          lastfmKey: ${{ inputs.lastfmKey }}
-          spotifyToken: ${{ inputs.spotifyToken }}
+          lastfmKey: ${{ inputs.lastfmKey || secrets.LASTFM_KEY }}
+          spotifyToken: ${{ inputs.spotifyToken || secrets.SPOTIFY_TOKEN }}
 
       - name: Package Plugin 📀
         uses: ./.github/actions/package-plugin
@@ -229,8 +243,8 @@ jobs:
         with:
           target: x86_64
           config: ${{ needs.check-event.outputs.config }}
-          lastfmKey: ${{ inputs.lastfmKey }}
-          spotifyToken: ${{ inputs.spotifyToken }}
+          lastfmKey: ${{ inputs.lastfmKey || secrets.LASTFM_KEY }}
+          spotifyToken: ${{ inputs.spotifyToken || secrets.SPOTIFY_TOKEN }}
 
       - name: Package Plugin 📀
         uses: ./.github/actions/package-plugin
@@ -297,8 +311,8 @@ jobs:
         with:
           target: x64
           config: ${{ needs.check-event.outputs.config }}
-          lastfmKey: ${{ inputs.lastfmKey }}
-          spotifyToken: ${{ inputs.spotifyToken }}
+          lastfmKey: ${{ inputs.lastfmKey || secrets.LASTFM_KEY }}
+          spotifyToken: ${{ inputs.spotifyToken || secrets.SPOTIFY_TOKEN }}
 
       - name: Package Plugin 📀
         uses: ./.github/actions/package-plugin
